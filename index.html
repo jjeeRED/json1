@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JSON конвертер</title>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+            background: #e6e6e6;
+        }
+        .block {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            margin-top: 0;
+            color: black;
+            background: #d9d9d9;
+            padding: 5px;
+        }
+        input, textarea, select {
+            margin: 5px 0;
+            padding: 5px;
+            width: 300px;
+            border: 1px solid #666;
+        }
+        button {
+            padding: 8px 15px;
+            background: #4d4d4d;
+            color: white;
+            border: 1px solid #333;
+            cursor: pointer;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #666;
+        }
+        .error {
+            color: red;
+            background: #ffcccc;
+            padding: 10px;
+            border: 1px solid red;
+        }
+        .success {
+            color: green;
+            background: #ccffcc;
+            padding: 10px;
+            border: 1px solid green;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+        #preview {
+            background: #ffffcc;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #999;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>JSON конвертер</h1>
+    
+
+
+    <div class="block">
+        <h2>Заполните форму</h2>
+        
+        <p>
+            <b>Имя:</b><br>
+            <input type="text" id="name" value="Дима">
+        </p>
+        
+        <p>
+            <b>Возраст:</b><br>
+            <input type="number" id="age" value="20">
+        </p>
+        
+        <p>
+            <b>Email:</b><br>
+            <input type="text" id="mail" value="dima@mail.ru">
+        </p>
+        
+        <p>
+            <b>Дата рождения:</b><br>
+            <input type="text" id="birth" value="2004-05-20">
+        </p>
+        
+        <p>
+            <b>Хобби (через запятую):</b><br>
+            <input type="text" id="hobby" value="игры, спорт, музыка">
+        </p>
+        
+        <p>
+            <input type="checkbox" id="student" checked> 
+            <b>Студент</b>
+        </p>
+        
+        <button onclick="sobratObjekt()">Собрать объект</button>
+        <button onclick="ochistitFormu()">Очистить форму</button>
+        
+        <div id="preview">
+            Пока ничего нет
+        </div>
+    </div>
+
+    <div class="block">
+        <h2>Экспорт в JSON</h2>
+        
+        <p>
+            <b>Отступы:</b>
+            <select id="probel">
+                <option value="0">Без отступов</option>
+                <option value="2" selected>2 пробела</option>
+                <option value="4">4 пробела</option>
+            </select>
+        </p>
+        
+        <button onclick="exportNormalniy()">Сделать JSON</button>
+        <button onclick="skopirovat()">Копировать</button>
+        
+        <p>
+            <b>Результат:</b><br>
+            <textarea id="resultJson" rows="8" cols="50" readonly></textarea>
+        </p>
+    </div>
+
+    <!-- Блок 3: Импорт -->
+    <div class="block">
+        <h2>Импорт из JSON</h2>
+        
+        <p>
+            <b>Вставьте JSON:</b><br>
+            <textarea id="inputJson" rows="6" cols="50">{"name":"Аня","age":22,"mail":"anya@mail.ru"}</textarea>
+        </p>
+        
+        <button onclick="importJSON()">Проверить JSON</button>
+        <button onclick="zapolnitFormu()">Заполнить форму</button>
+        
+        <div id="rezultatImporta"></div>
+    </div>
+
+    <script>
+        // Переменная для хранения объекта
+        let moyObjekt = null;
+
+        // Функция сбора данных
+        function sobratObjekt() {
+            let imya = document.getElementById('name').value;
+            let vozrast = document.getElementById('age').value;
+            let pochta = document.getElementById('mail').value;
+            let denRojdeniya = document.getElementById('birth').value;
+            let hobbiTekst = document.getElementById('hobby').value;
+            let studentCheck = document.getElementById('student').checked;
+            
+            let massivHobbi = [];
+            if (hobbiTekst != '') {
+                massivHobbi = hobbiTekst.split(',').map(function(h) { 
+                    return h.trim(); 
+                });
+            }
+            
+            moyObjekt = {
+                username: imya,
+                age: Number(vozrast),
+                email: pochta,
+                birthDate: denRojdeniya,
+                isStudent: studentCheck,
+                hobbies: massivHobbi
+            };
+            
+            document.getElementById('preview').innerHTML = 
+                '<b>Собран объект:</b><br>' + 
+                JSON.stringify(moyObjekt, null, 2);
+        }
+
+        // Экспорт в JSON
+        function exportNormalniy() {
+            if (moyObjekt == null) {
+                sobratObjekt();
+            }
+            
+            let probeli = document.getElementById('probel').value;
+            probeli = Number(probeli);
+            
+            try {
+                let jsonString = JSON.stringify(moyObjekt, null, probeli);
+                document.getElementById('resultJson').value = jsonString;
+            }
+            catch (err) {
+                document.getElementById('resultJson').value = 'Ошибка: ' + err.message;
+            }
+        }
+
+        // Копирование
+        function skopirovat() {
+            let textarea = document.getElementById('resultJson');
+            textarea.select();
+            document.execCommand('copy');
+            alert('Скопировано!');
+        }
+
+        // Импорт JSON
+        function importJSON() {
+            let jsonTekst = document.getElementById('inputJson').value;
+            let divRezultat = document.getElementById('rezultatImporta');
+            
+            if (jsonTekst == '') {
+                divRezultat.innerHTML = '<div class="error">Ошибка: пустой JSON</div>';
+                return;
+            }
+            
+            try {
+                let obektIzJson = JSON.parse(jsonTekst);
+                divRezultat.innerHTML = '<div class="success">JSON корректный</div>' +
+                    '<pre>' + JSON.stringify(obektIzJson, null, 2) + '</pre>';
+                divRezultat.setAttribute('data-json', jsonTekst);
+            }
+            catch (err) {
+                divRezultat.innerHTML = '<div class="error">Ошибка в JSON: ' + err.message + '</div>';
+            }
+        }
+
+        // Заполнение формы
+        function zapolnitFormu() {
+            let divRezultat = document.getElementById('rezultatImporta');
+            let savedJson = divRezultat.getAttribute('data-json');
+            
+            if (!savedJson) {
+                alert('Сначала проверьте JSON!');
+                return;
+            }
+            
+            try {
+                let obj = JSON.parse(savedJson);
+                
+                if (obj.username != undefined) 
+                    document.getElementById('name').value = obj.username;
+                if (obj.age != undefined) 
+                    document.getElementById('age').value = obj.age;
+                if (obj.email != undefined) 
+                    document.getElementById('mail').value = obj.email;
+                if (obj.birthDate != undefined) 
+                    document.getElementById('birth').value = obj.birthDate;
+                if (obj.isStudent != undefined) 
+                    document.getElementById('student').checked = obj.isStudent;
+                if (obj.hobbies != undefined) {
+                    if (Array.isArray(obj.hobbies)) {
+                        document.getElementById('hobby').value = obj.hobbies.join(', ');
+                    } else {
+                        document.getElementById('hobby').value = obj.hobbies;
+                    }
+                }
+                
+                sobratObjekt();
+                alert('Форма заполнена');
+            }
+            catch (err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // Очистка формы
+        function ochistitFormu() {
+            document.getElementById('name').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('mail').value = '';
+            document.getElementById('birth').value = '';
+            document.getElementById('hobby').value = '';
+            document.getElementById('student').checked = false;
+            document.getElementById('preview').innerHTML = 'Форма очищена';
+            moyObjekt = null;
+        }
+
+        // Загрузка страницы
+        window.onload = function() {
+            sobratObjekt();
+        };
+    </script>
+
+</body>
+</html>
